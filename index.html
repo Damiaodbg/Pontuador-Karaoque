@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#12082b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pontuador">
+  <meta name="description" content="Pontuador de karaokê offline: mede sua afinação e dá nota de 1 a 100.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <title>Pontuador Karaokê</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+  <!-- ================= INÍCIO ================= -->
+  <section id="home" class="screen active">
+    <div class="home-inner">
+      <div class="logo" aria-hidden="true">🎤</div>
+      <h1>Pontuador<br>Karaokê</h1>
+      <p class="sub">Escuta sua voz, mede a afinação e dá a nota de 1 a 100.</p>
+
+      <button id="btnStart" class="big primary">COMEÇAR A CANTAR</button>
+      <p id="homeMsg" class="msg" role="alert" hidden></p>
+
+      <div class="chips">
+        <span id="chipOffline" class="chip" hidden>✅ Funciona offline</span>
+        <span id="chipBest" class="chip" hidden></span>
+      </div>
+
+      <div class="card opts">
+        <label class="row">
+          <span>Sensibilidade do microfone<small id="sensVal">normal</small></span>
+          <input id="optSens" type="range" min="50" max="250" step="10" value="100">
+        </label>
+        <label class="row">
+          <span>Ajuste automático de referência<small>perdoa até 20 cents se você estiver firme, só que desalinhado</small></span>
+          <input id="optRef" type="checkbox" checked>
+        </label>
+        <label class="row">
+          <span>Finalizar sozinho<small>mostra a nota após 20 s de silêncio</small></span>
+          <input id="optAuto" type="checkbox" checked>
+        </label>
+        <label class="row">
+          <span>Sons e efeitos</span>
+          <input id="optSound" type="checkbox" checked>
+        </label>
+      </div>
+
+      <button id="btnInstall" class="ghost" hidden>📲 Instalar no celular</button>
+
+      <div class="card demo">
+        <span>🎭 Prévia das animações</span>
+        <div class="demo-btns">
+          <button data-demo="10">Péssimo</button>
+          <button data-demo="30">Ruim</button>
+          <button data-demo="50">Regular</button>
+          <button data-demo="70">Bom</button>
+          <button data-demo="95">Excelente</button>
+        </div>
+      </div>
+
+      <details class="card help">
+        <summary>Como usar</summary>
+        <h3>Com 2 celulares (recomendado)</h3>
+        <p>Um celular toca o karaokê (YouTube). O outro fica com este app, <b>perto de você e longe da caixa de som</b>. Toque em <b>Começar</b>, cante, e no fim veja a nota.</p>
+        <h3>Com 1 celular só</h3>
+        <p>Use <b>fones de ouvido</b> para a música não entrar no microfone. Toque em <b>Começar</b>, abra o YouTube e volte para ver a nota. Em navegadores compatíveis, o botão <b>🪟 Janela flutuante</b> mostra a nota por cima do vídeo (experimental).</p>
+        <h3>Como a nota é calculada</h3>
+        <p><b>Afinação 75%</b>: distância de cada nota até a nota musical mais próxima. <b>Estabilidade 10%</b>: firmeza ao sustentar. <b>Escala 15%</b>: se as notas combinam entre si. O app não conhece a melodia da música, então avalia afinação, não se você cantou a melodia certa.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= AO VIVO ================= -->
+  <section id="live" class="screen">
+    <div class="live-top">
+      <span id="status" class="chip">Iniciando…</span>
+      <div id="levelWrap" class="level" title="Volume captado"><i id="level"></i></div>
+      <button id="btnMute" class="icon-btn" aria-label="Som">🔊</button>
+    </div>
+
+    <div class="note-block">
+      <div id="noteBig" class="note-big">—</div>
+      <div id="noteDetail" class="note-detail">Cante para começar</div>
+    </div>
+
+    <div class="meter" aria-hidden="true">
+      <div class="zone good"></div>
+      <div id="needle" class="needle"></div>
+      <span class="lbl l">baixo ♭</span><span class="lbl r">♯ alto</span>
+    </div>
+
+    <canvas id="roll" aria-label="Gráfico de afinação"></canvas>
+
+    <div class="partial">
+      <span>Nota parcial</span>
+      <b id="partial">--</b>
+      <div class="bar"><i id="partialBar"></i></div>
+    </div>
+
+    <div class="live-btns">
+      <button id="btnPip" class="ghost" hidden>🪟 Janela flutuante</button>
+      <button id="btnStop" class="big primary">⏹ PARAR E VER A NOTA</button>
+    </div>
+  </section>
+
+  <!-- ================= RESULTADO ================= -->
+  <section id="result" class="screen">
+    <div id="mascot" class="mascot" aria-hidden="true">🎤</div>
+    <div id="scoreNum" class="score-num">0</div>
+    <div id="tierLabel" class="tier-label"></div>
+    <p id="phrase" class="phrase"></p>
+
+    <div id="details" class="details card">
+      <div class="meter-row"><span>Afinação</span><div class="bar"><i id="dAcc"></i></div><b id="dAccV">–</b></div>
+      <div class="meter-row"><span>Estabilidade</span><div class="bar"><i id="dStab"></i></div><b id="dStabV">–</b></div>
+      <div class="meter-row"><span>Escala</span><div class="bar"><i id="dKey"></i></div><b id="dKeyV">–</b></div>
+      <p id="dFoot" class="foot"></p>
+    </div>
+
+    <div class="res-btns">
+      <button id="btnAgain" class="big primary">🎤 CANTAR DE NOVO</button>
+      <button id="btnShare" class="ghost" hidden>📤 Compartilhar</button>
+      <button id="btnHome" class="ghost">Início</button>
+    </div>
+  </section>
+
+</main>
+<canvas id="fx"></canvas>
+<script type="module" src="app.js"></script>
+</body>
+</html>
